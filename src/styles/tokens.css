@@ -1,0 +1,25 @@
+:root {
+  --cream: #FFF9F5;
+  --blush: #F9D5DC;
+  --lavender: #E4DAF6;
+  --mint: #D5EFE3;
+  --peach: #FFE2CF;
+  --butter: #FFF1B8;
+  --sky: #D8E8F8;
+  --plum: #4A3F5C;
+  --plum-soft: #8A7F9C;
+  --rose-deep: #D9718A;
+
+  /* Role-based theme tokens */
+  --role-customer-bg: #FDF2F4;
+  --role-customer-border: #F9D5DC;
+  --role-customer-accent: #D9718A;
+
+  --role-tailor-bg: #F2FAF6;
+  --role-tailor-border: #D5EFE3;
+  --role-tailor-accent: #2E8B57;
+
+  --role-admin-bg: #F3F8FD;
+  --role-admin-border: #D8E8F8;
+  --role-admin-accent: #4B77BE;
+}
