@@ -10,12 +10,12 @@
 ## Exact Project Folder Path
 
 ```
-C:\Users\DEVVANSH GUPTA\.gemini\antigravity-ide\scratch\stitchly
+C:\Users\Avni sharma\.gemini\antigravity-ide\scratch\stitchly
 ```
 
 ### Exact Command to Open in VS Code
 ```bash
-code "C:\Users\DEVVANSH GUPTA\.gemini\antigravity-ide\scratch\stitchly"
+code "C:\Users\Avni Sharma\.gemini\antigravity-ide\scratch\stitchly"
 ```
 
 ### Exact Command to Run Locally
