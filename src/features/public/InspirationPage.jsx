@@ -102,10 +102,29 @@ export const InspirationPage = () => {
                     variant="blush"
                     size="sm"
                     icon={Wand2}
-                    onClick={() => openDrawer('inspiration-detail', item)}
+                    onClick={() => {
+                      navigate('/app/studio', {
+                        state: {
+                          prefill: {
+                            prompt: `${item.title} - ${item.description}`,
+                            type: item.silhouette?.toLowerCase()?.includes('anarkali')
+                              ? 'anarkali'
+                              : item.silhouette?.toLowerCase()?.includes('sherwani')
+                              ? 'sherwani'
+                              : item.silhouette?.toLowerCase()?.includes('kurta')
+                              ? 'kurta'
+                              : 'lehenga',
+                            fabric: 'silk',
+                            colour: item.category === 'Bridal' ? '#D9718A' : '#4A3F5C',
+                            price: 19500,
+                            image: item.image,
+                          },
+                        },
+                      });
+                    }}
                     className="w-full text-xs font-semibold justify-center"
                   >
-                    Recreate This Look With AI
+                    Recreate This Look in Studio ✨
                   </Button>
                 </div>
               </div>

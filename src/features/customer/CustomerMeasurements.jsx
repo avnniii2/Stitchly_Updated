@@ -1,124 +1,173 @@
 import React, { useState } from 'react';
-import { useAuth } from '../../store/useAuth';
 import { useUI } from '../../store/useUI';
 import { Card } from '../../components/Card';
 import { Button } from '../../components/Button';
-import { Ruler, CheckCircle2, Video, Package, Save } from 'lucide-react';
+import { Save, HelpCircle } from 'lucide-react';
+
+const INITIAL_PROFILES = {
+  self: {
+    name: 'Myself',
+    bust: 36,
+    waist: 29,
+    hip: 39,
+    shoulder: 14.5,
+    blouseLength: 15,
+    lehengaLength: 41,
+  },
+  spouse: {
+    name: 'Spouse',
+    chest: 40,
+    waist: 34,
+    shoulder: 18,
+    kurtaLength: 42,
+    sleeveLength: 25.5,
+    neck: 16,
+  },
+  child: {
+    name: 'Child',
+    chest: 26,
+    waist: 23,
+    hip: 28,
+    shoulder: 11,
+    lehengaLength: 30,
+  },
+};
+
+const TIPS = {
+  bust: 'Measure around the fullest part of your chest, keeping the tape level.',
+  chest: 'Measure around the broadest part of the chest.',
+  waist: 'Measure around your natural waistline.',
+  hip: 'Stand with feet together and measure around the fullest part of your hips.',
+  shoulder: 'Measure across the back from one shoulder edge to the other.',
+  blouseLength: 'From shoulder top down to where you want the blouse to end.',
+  lehengaLength: 'From waist down to the floor with your footwear on.',
+  kurtaLength: 'From shoulder down to just below the knee.',
+  sleeveLength: 'From shoulder edge down to the wrist.',
+  neck: 'Around the base of the neck with one finger of comfort space.',
+};
 
 export const CustomerMeasurements = () => {
-  const { user } = useAuth();
   const { addToast } = useUI();
+  const [activeKey, setActiveKey] = useState('self');
+  const [profiles, setProfiles] = useState(INITIAL_PROFILES);
+  const [unit, setUnit] = useState('in');
+  const [activeTip, setActiveTip] = useState('bust');
 
-  const [measurements, setMeasurements] = useState(
-    user?.savedMeasurements || {
-      bust: 36,
-      waist: 29,
-      hip: 39,
-      shoulder: 14.5,
-      blouseLength: 15,
-      lehengaLength: 41,
-      armhole: 16,
-    }
-  );
+  const current = profiles[activeKey];
 
-  const handleChange = (key, val) => {
-    setMeasurements((prev) => ({ ...prev, [key]: val }));
+  const handleChange = (field, raw) => {
+    const num = parseFloat(raw) || 0;
+    setProfiles({
+      ...profiles,
+      [activeKey]: {
+        ...profiles[activeKey],
+        [field]: unit === 'cm' ? parseFloat((num / 2.54).toFixed(1)) : num,
+      },
+    });
   };
+
+  const formatVal = (val) => (unit === 'cm' ? (val * 2.54).toFixed(1) : val);
 
   const handleSave = () => {
     addToast({
-      title: 'Measurements Updated',
-      message: 'Saved securely to your Stitchly profile and linked to master tailors.',
-      type: 'success'
+      title: 'Sizes saved',
+      message: `${current.name} measurements updated.`,
+      type: 'success',
     });
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-fraunces text-2xl sm:text-3xl text-plum">
-          Doorstep Measurement Profile
-        </h1>
-        <p className="text-xs sm:text-sm text-plum-soft mt-1">
-          Precision 14-point tailoring profile. Backed by our 100% Free Doorstep Alteration Guarantee.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card variant="glass" className="p-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-butter flex items-center justify-center shrink-0">
-            <Package className="w-5 h-5 text-amber-800" />
-          </div>
-          <div>
-            <h4 className="text-xs font-bold text-plum">Doorstep Kit Status</h4>
-            <p className="text-[11px] text-plum-soft">Tape Measure #TM-89 Delivered</p>
-          </div>
-        </Card>
-
-        <Card variant="glass" className="p-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-mint flex items-center justify-center shrink-0">
-            <CheckCircle2 className="w-5 h-5 text-emerald-800" />
-          </div>
-          <div>
-            <h4 className="text-xs font-bold text-plum">Atelier Fit Status</h4>
-            <p className="text-[11px] text-emerald-800 font-semibold">Verified by Senior Stylist</p>
-          </div>
-        </Card>
-
-        <Card variant="glass" className="p-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blush flex items-center justify-center shrink-0">
-            <Video className="w-5 h-5 text-rose-deep" />
-          </div>
-          <div>
-            <h4 className="text-xs font-bold text-plum">Virtual Fitting Help</h4>
-            <p className="text-[11px] text-plum-soft">10-Min Video Call Available</p>
-          </div>
-        </Card>
-      </div>
-
-      {/* Measurement Inputs Grid */}
-      <Card variant="glass" className="p-6 sm:p-8 space-y-6">
-        <div className="flex items-center justify-between border-b border-blush/40 pb-4">
-          <h3 className="font-fraunces text-lg text-plum font-semibold">
-            Saved Custom Dimensions (Inches)
-          </h3>
-          <span className="text-xs text-rose-deep font-semibold">
-            Standard 2.5-Inch Internal Margin Included
-          </span>
+    <div className="max-w-4xl space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="font-fraunces text-2xl sm:text-3xl text-plum">My sizes</h1>
+          <p className="text-sm text-plum-soft mt-1">
+            Save simple body measurements for yourself or family.
+          </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {Object.entries(measurements).map(([key, val]) => (
-            <div key={key} className="space-y-1">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-plum capitalize">
-                {key.replace(/([A-Z])/g, ' $1')}
-              </label>
-              <div className="relative thread-input rounded-xl border border-plum/20 bg-cream-100 overflow-hidden">
-                <input
-                  type="number"
-                  step="0.5"
-                  value={val}
-                  onChange={(e) => handleChange(key, e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono font-bold text-plum bg-transparent focus:outline-none"
-                />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-plum-soft font-mono">
-                  in
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
+        <div className="flex items-center gap-3">
+          <div className="inline-flex rounded-lg border border-plum/15 bg-white p-0.5 text-sm">
+            {['in', 'cm'].map((u) => (
+              <button
+                key={u}
+                type="button"
+                onClick={() => setUnit(u)}
+                className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
+                  unit === u ? 'bg-rose-deep text-white' : 'text-plum-soft hover:text-plum'
+                }`}
+              >
+                {u === 'in' ? 'Inches' : 'CM'}
+              </button>
+            ))}
+          </div>
 
-        <div className="pt-4 border-t border-blush/40 flex justify-end">
-          <Button
-            variant="primary"
-            size="md"
-            icon={Save}
-            onClick={handleSave}
-            className="shadow-soft-blush"
-          >
-            Save Measurements
+          <Button variant="primary" size="sm" icon={Save} onClick={handleSave}>
+            Save
           </Button>
+        </div>
+      </div>
+
+      {/* Simple Person Tabs */}
+      <div className="flex items-center gap-2">
+        {Object.entries(profiles).map(([key, prof]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => {
+              setActiveKey(key);
+              const first = Object.keys(prof).find((k) => k !== 'name');
+              if (first) setActiveTip(first);
+            }}
+            className={`px-4 py-2 rounded-lg text-sm font-medium border transition-colors ${
+              activeKey === key
+                ? 'bg-plum text-white border-plum'
+                : 'bg-white border-plum/15 text-plum hover:bg-cream'
+            }`}
+          >
+            {prof.name}
+          </button>
+        ))}
+      </div>
+
+      <Card className="p-6 space-y-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {Object.entries(current)
+            .filter(([k]) => k !== 'name')
+            .map(([field, val]) => (
+              <div
+                key={field}
+                onClick={() => setActiveTip(field)}
+                className={`p-3.5 rounded-xl border transition-colors ${
+                  activeTip === field
+                    ? 'border-rose-deep bg-[#FFF5F7]'
+                    : 'border-plum/10 bg-cream'
+                }`}
+              >
+                <label className="block text-sm font-medium text-plum capitalize mb-1.5">
+                  {field.replace(/([A-Z])/g, ' $1')}
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    step={unit === 'cm' ? '1' : '0.5'}
+                    value={formatVal(val)}
+                    onChange={(e) => handleChange(field, e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-plum/20 bg-white text-sm text-plum focus:outline-none focus:ring-2 focus:ring-rose-deep/30"
+                  />
+                  <span className="text-sm text-plum-soft w-6">{unit}</span>
+                </div>
+              </div>
+            ))}
+        </div>
+
+        {/* Simple inline help note */}
+        <div className="flex items-start gap-2.5 p-4 rounded-xl bg-cream border border-plum/10 text-sm text-plum-soft">
+          <HelpCircle className="w-4 h-4 text-rose-deep shrink-0 mt-0.5" />
+          <p>
+            <strong className="text-plum capitalize">{activeTip.replace(/([A-Z])/g, ' $1')}:</strong>{' '}
+            {TIPS[activeTip] || 'Keep the tape flat and comfortable against your body.'}
+          </p>
         </div>
       </Card>
     </div>

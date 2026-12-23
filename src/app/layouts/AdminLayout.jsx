@@ -3,19 +3,19 @@ import { Outlet, NavLink, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../store/useAuth';
 import { Button } from '../../components/Button';
 import { ToastContainer } from '../../components/Toast';
+import { NotificationBell } from '../../components/NotificationBell';
 import { NeedleIcon } from '../../components/Doodles';
-import { 
-  BarChart3, 
-  UserCheck, 
-  PackageSearch, 
-  Activity, 
-  LogOut, 
-  ShieldCheck, 
-  Sparkles 
+import {
+  Activity,
+  UserCheck,
+  AlertTriangle,
+  Layers,
+  Users,
+  LogOut,
 } from 'lucide-react';
 
 export const AdminLayout = () => {
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -24,62 +24,27 @@ export const AdminLayout = () => {
   };
 
   const navItems = [
-    { label: 'Control Room', path: '/admin', icon: Activity, end: true },
-    { label: 'Tailor KYC Approvals', path: '/admin/tailors', icon: UserCheck, count: 1 },
-    { label: 'All Orders Tracker', path: '/admin/orders', icon: PackageSearch },
-    { label: 'Atelier Analytics', path: '/admin/analytics', icon: BarChart3 },
+    { label: 'Overview', path: '/admin', icon: Activity, end: true },
+    { label: 'Approvals', path: '/admin/verification', icon: UserCheck },
+    { label: 'Disputes', path: '/admin/disputes', icon: AlertTriangle },
+    { label: 'Catalog', path: '/admin/catalog', icon: Layers },
+    { label: 'Users', path: '/admin/users', icon: Users },
   ];
 
   return (
-    <div className="min-h-screen bg-[#F6F9FD] atelier-grain flex flex-col font-sans selection:bg-sky selection:text-plum">
-      {/* Top Admin Header */}
-      <header className="bg-white/90 backdrop-blur-md border-b border-sky shadow-sm sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link to="/" className="flex items-center gap-2.5 group">
-              <div className="w-10 h-10 rounded-xl bg-sky flex items-center justify-center shadow-xs">
-                <NeedleIcon className="w-5 h-5 -rotate-12" color="#4B77BE" />
-              </div>
-              <span className="font-fraunces text-xl font-semibold text-plum">
-                Stitchly
-              </span>
-            </Link>
-
-            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky/50 border border-sky-300 text-xs text-blue-900 font-medium">
-              <ShieldCheck className="w-3.5 h-3.5 text-blue-700" />
-              <span>Atelier Operations Admin</span>
+    <div className="min-h-screen bg-[#F6F9FD] flex flex-col font-sans text-plum">
+      <header className="bg-white border-b border-sky sticky top-0 z-30">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <Link to="/admin" className="flex items-center gap-2 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-sky flex items-center justify-center">
+              <NeedleIcon className="w-5 h-5 -rotate-12" color="#4B77BE" />
             </div>
-          </div>
+            <span className="font-fraunces text-xl font-semibold text-plum">
+              Stitchly Admin
+            </span>
+          </Link>
 
-          {/* User info & Logout */}
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2.5 bg-sky-50 px-3 py-1.5 rounded-full border border-sky">
-              <img
-                src={user?.avatar || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100'}
-                alt={user?.name}
-                className="w-7 h-7 rounded-full object-cover border border-sky"
-              />
-              <div className="hidden sm:block text-left">
-                <p className="text-xs font-semibold text-plum leading-tight">{user?.name}</p>
-                <p className="text-[10px] text-blue-700 font-medium">{user?.title || 'Administrator'}</p>
-              </div>
-            </div>
-
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleLogout}
-              icon={LogOut}
-              className="text-plum-soft hover:text-plum text-xs"
-            >
-              Sign Out
-            </Button>
-          </div>
-        </div>
-
-        {/* Navigation Tabs */}
-        <div className="border-t border-sky/40 bg-sky/20 overflow-x-auto no-scrollbar">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 py-2">
+          <nav className="hidden md:flex items-center gap-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -88,29 +53,61 @@ export const AdminLayout = () => {
                   to={item.path}
                   end={item.end}
                   className={({ isActive }) =>
-                    `px-3.5 py-1.5 text-xs font-medium rounded-full flex items-center gap-1.5 transition-all whitespace-nowrap ${
+                    `px-3.5 py-2 text-sm font-medium rounded-lg flex items-center gap-1.5 transition-colors whitespace-nowrap ${
                       isActive
-                        ? 'bg-blue-700 text-white shadow-soft font-semibold'
-                        : 'text-plum-soft hover:text-plum hover:bg-white/80'
+                        ? 'bg-sky text-blue-950 font-semibold'
+                        : 'text-plum-soft hover:text-plum hover:bg-[#F6F9FD]'
                     }`
                   }
                 >
-                  <Icon className="w-3.5 h-3.5" />
+                  <Icon className="w-4 h-4" />
                   <span>{item.label}</span>
-                  {item.count !== undefined && (
-                    <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-amber-400 text-amber-950 font-bold">
-                      {item.count} pending
-                    </span>
-                  )}
                 </NavLink>
               );
             })}
+          </nav>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <NotificationBell theme="admin" />
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleLogout}
+              icon={LogOut}
+              className="hidden sm:inline-flex"
+            >
+              Sign out
+            </Button>
           </div>
+        </div>
+
+        <div className="md:hidden border-t border-sky/60 bg-[#F6F9FD] overflow-x-auto no-scrollbar">
+          <nav className="px-3 py-2 flex items-center gap-1.5">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    `px-3 py-1.5 text-sm font-medium rounded-lg flex items-center gap-1.5 whitespace-nowrap ${
+                      isActive
+                        ? 'bg-blue-700 text-white'
+                        : 'text-plum-soft hover:text-plum hover:bg-white'
+                    }`
+                  }
+                >
+                  <Icon className="w-4 h-4" />
+                  <span>{item.label}</span>
+                </NavLink>
+              );
+            })}
+          </nav>
         </div>
       </header>
 
-      {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
         <Outlet />
       </main>
 

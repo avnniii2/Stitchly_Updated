@@ -4,23 +4,28 @@ import { useAuth } from '../../store/useAuth';
 import { useUI } from '../../store/useUI';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
-import { NeedleIcon, ScissorsIcon, SparkleDoodle } from '../../components/Doodles';
-import { 
-  ArrowRight, 
-  Lock, 
-  Mail, 
-  KeyRound, 
-  RotateCcw, 
-  ShieldCheck, 
-  User, 
-  Sparkles,
-  CheckCircle2,
-  AlertCircle
+import { NeedleIcon } from '../../components/Doodles';
+import {
+  ArrowRight,
+  Lock,
+  Mail,
+  KeyRound,
+  RotateCcw,
+  ShieldCheck,
+  AlertCircle,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 
 export const LoginPage = () => {
-  const { startLogin, confirmOtp, quickLogin, isLoading, authError, clearError, pendingLogin, cancelPendingLogin } = useAuth();
+  const {
+    startLogin,
+    confirmOtp,
+    quickLogin,
+    isLoading,
+    authError,
+    clearError,
+    pendingLogin,
+    cancelPendingLogin,
+  } = useAuth();
   const { addToast } = useUI();
   const navigate = useNavigate();
   const location = useLocation();
@@ -29,7 +34,6 @@ export const LoginPage = () => {
   const [password, setPassword] = useState('customer123');
   const [fieldErrors, setFieldErrors] = useState({});
 
-  // 6-box OTP state
   const [otpValues, setOtpValues] = useState(['', '', '', '', '', '']);
   const [resendTimer, setResendTimer] = useState(30);
   const otpInputRefs = useRef([]);
@@ -43,7 +47,6 @@ export const LoginPage = () => {
     return '/app';
   };
 
-  // Timer countdown for OTP
   useEffect(() => {
     let interval = null;
     if (pendingLogin && resendTimer > 0) {
@@ -54,25 +57,16 @@ export const LoginPage = () => {
     return () => clearInterval(interval);
   }, [pendingLogin, resendTimer]);
 
-  // Autofocus first OTP box when entering OTP step
   useEffect(() => {
     if (pendingLogin && otpInputRefs.current[0]) {
-      setTimeout(() => {
-        otpInputRefs.current[0]?.focus();
-      }, 150);
+      setTimeout(() => otpInputRefs.current[0]?.focus(), 100);
     }
   }, [pendingLogin]);
 
   const validateCredentials = () => {
     const errors = {};
-    if (!identifier.trim()) {
-      errors.identifier = 'Please enter your email or registered phone number';
-    }
-    if (!password) {
-      errors.password = 'Please enter your password';
-    } else if (password.length < 4) {
-      errors.password = 'Password must be at least 4 characters';
-    }
+    if (!identifier.trim()) errors.identifier = 'Enter your email or phone number';
+    if (!password || password.length < 4) errors.password = 'Enter your password (at least 4 characters)';
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -86,27 +80,18 @@ export const LoginPage = () => {
       await startLogin({ identifier, password });
       setResendTimer(30);
       setOtpValues(['', '', '', '', '', '']);
-      addToast({
-        title: 'OTP Dispatched',
-        message: 'Enter code 123456 to verify your atelier session',
-        type: 'stitch'
-      });
-    } catch (err) {
-      // Error handled in store
+      addToast({ title: 'Code sent', message: 'Use demo code 123456 to continue.', type: 'info' });
+    } catch {
+      // handled in store
     }
   };
 
   const handleOtpChange = (index, value) => {
     if (!/^\d*$/.test(value)) return;
-
-    const newValues = [...otpValues];
-    newValues[index] = value.slice(-1);
-    setOtpValues(newValues);
-
-    // Auto-advance
-    if (value && index < 5) {
-      otpInputRefs.current[index + 1]?.focus();
-    }
+    const next = [...otpValues];
+    next[index] = value.slice(-1);
+    setOtpValues(next);
+    if (value && index < 5) otpInputRefs.current[index + 1]?.focus();
   };
 
   const handleOtpKeyDown = (index, e) => {
@@ -119,307 +104,226 @@ export const LoginPage = () => {
     e.preventDefault();
     const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
     if (!pasted) return;
-
-    const newValues = [...otpValues];
-    for (let i = 0; i < pasted.length; i++) {
-      newValues[i] = pasted[i];
-    }
-    setOtpValues(newValues);
-    const nextIdx = Math.min(pasted.length, 5);
-    otpInputRefs.current[nextIdx]?.focus();
+    const next = [...otpValues];
+    for (let i = 0; i < pasted.length; i++) next[i] = pasted[i];
+    setOtpValues(next);
+    otpInputRefs.current[Math.min(pasted.length, 5)]?.focus();
   };
 
   const handleOtpSubmit = async (e) => {
     e.preventDefault();
     const code = otpValues.join('');
     if (code.length < 6) {
-      setFieldErrors({ otp: 'Please enter all 6 digits of the OTP' });
+      setFieldErrors({ otp: 'Please enter all 6 digits' });
       return;
     }
-
     try {
       const user = await confirmOtp(code);
-      addToast({
-        title: `Welcome back, ${user.name.split(' ')[0]}!`,
-        message: `Signed in as ${user.role} atelier pass.`,
-        type: 'success'
-      });
+      addToast({ title: `Welcome back, ${user.name.split(' ')[0]}!`, type: 'success' });
       navigate(getRedirectPath(user.role), { replace: true });
-    } catch (err) {
-      // Handled in store
+    } catch {
+      // handled in store
     }
   };
 
   const handleQuickLogin = async (role) => {
     try {
       const user = await quickLogin(role);
-      addToast({
-        title: `Signed in as Demo ${role.toUpperCase()}`,
-        message: `Welcome, ${user.name}!`,
-        type: 'success'
-      });
+      addToast({ title: `Signed in as ${user.name}`, type: 'success' });
       navigate(getRedirectPath(user.role), { replace: true });
     } catch (err) {
-      addToast({
-        title: 'Login Error',
-        message: err.message,
-        type: 'error'
-      });
+      addToast({ title: 'Login error', message: err.message, type: 'error' });
     }
   };
 
   return (
-    <div className="min-h-screen bg-cream atelier-grain flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-cream flex items-center justify-center py-12 px-4">
       <div className="max-w-md w-full space-y-6">
-        {/* Header */}
-        <div className="text-center">
-          <Link to="/" className="inline-flex items-center gap-2 group">
-            <div className="w-12 h-12 rounded-2xl bg-blush flex items-center justify-center shadow-soft border border-blush/80 group-hover:scale-105 transition-transform">
-              <NeedleIcon className="w-6 h-6 -rotate-12" color="#D9718A" />
+        <div className="text-center space-y-2">
+          <Link to="/" className="inline-flex items-center gap-2">
+            <div className="w-10 h-10 rounded-xl bg-blush/70 flex items-center justify-center">
+              <NeedleIcon className="w-5 h-5 -rotate-12" color="#D9718A" />
             </div>
-            <span className="font-fraunces text-3xl font-semibold text-plum">
-              Stitchly
-            </span>
+            <span className="font-fraunces text-2xl font-semibold text-plum">Stitchly</span>
           </Link>
-
-          <h2 className="font-fraunces text-2xl md:text-3xl text-plum mt-4">
-            Welcome to the Atelier
-          </h2>
-          <p className="text-sm text-plum-soft mt-1">
-            Sign in to check pattern progress, chat with tailors, or manage orders
+          <h1 className="font-fraunces text-2xl text-plum pt-2">Log in</h1>
+          <p className="text-sm text-plum-soft">
+            Sign in with your account or try a quick demo.
           </p>
         </div>
 
-        {/* Quick Demo Access Bar */}
-        <Card variant="glass" className="p-4 border-dashed border-rose-deep/30">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-rose-deep flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5" />
-              One-Click Demo Logins
-            </span>
-            <span className="text-[10px] text-plum-soft">Skip manual credentials</span>
-          </div>
-
+        {/* Simple Demo Buttons */}
+        <Card className="p-4 space-y-3">
+          <p className="text-xs font-medium text-plum-soft text-center">Quick demo login</p>
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
               onClick={() => handleQuickLogin('customer')}
               disabled={isLoading}
-              className="px-2.5 py-2 rounded-xl bg-blush/60 hover:bg-blush text-plum text-xs font-semibold text-center border border-blush/90 shadow-xs transition-transform active:scale-95"
+              className="py-2 rounded-lg bg-blush/50 hover:bg-blush text-plum text-sm font-medium transition-colors"
             >
-              Demo Customer
+              Customer
             </button>
             <button
               type="button"
               onClick={() => handleQuickLogin('tailor')}
               disabled={isLoading}
-              className="px-2.5 py-2 rounded-xl bg-mint/60 hover:bg-mint text-emerald-950 text-xs font-semibold text-center border border-mint shadow-xs transition-transform active:scale-95"
+              className="py-2 rounded-lg bg-mint/60 hover:bg-mint text-emerald-950 text-sm font-medium transition-colors"
             >
-              Demo Tailor
+              Tailor
             </button>
             <button
               type="button"
               onClick={() => handleQuickLogin('admin')}
               disabled={isLoading}
-              className="px-2.5 py-2 rounded-xl bg-sky/60 hover:bg-sky text-blue-950 text-xs font-semibold text-center border border-sky shadow-xs transition-transform active:scale-95"
+              className="py-2 rounded-lg bg-sky/60 hover:bg-sky text-blue-950 text-sm font-medium transition-colors"
             >
-              Demo Admin
+              Admin
             </button>
           </div>
         </Card>
 
-        {/* Main Auth Form Card */}
-        <Card variant="glass" className="p-6 md:p-8 relative">
-          <AnimatePresence mode="wait">
-            {!pendingLogin ? (
-              /* Step 1: Credentials Form */
-              <motion.form
-                key="credentials-form"
-                initial={{ opacity: 0, x: -12 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 12 }}
-                transition={{ duration: 0.3 }}
-                onSubmit={handleCredentialsSubmit}
-                className="space-y-5"
-              >
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-plum mb-1.5">
-                    Email or Phone Number
-                  </label>
-                  <div className="relative thread-input rounded-2xl border border-plum/20 bg-white/80 overflow-hidden">
-                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-plum-soft" />
-                    <input
-                      type="text"
-                      value={identifier}
-                      onChange={(e) => setIdentifier(e.target.value)}
-                      placeholder="e.g. priya@example.com or +91 9876543210"
-                      className="w-full pl-10 pr-4 py-3 bg-transparent text-sm text-plum placeholder-plum-soft/60 focus:outline-none"
-                    />
-                  </div>
-                  {fieldErrors.identifier && (
-                    <p className="text-xs text-rose-deep mt-1 flex items-center gap-1">
-                      <AlertCircle className="w-3 h-3" />
-                      {fieldErrors.identifier}
-                    </p>
-                  )}
+        {/* Main Form */}
+        <Card className="p-6 sm:p-8">
+          {!pendingLogin ? (
+            <form onSubmit={handleCredentialsSubmit} className="space-y-5">
+              <div>
+                <label className="block text-sm font-medium text-plum mb-1.5">
+                  Email or phone
+                </label>
+                <div className="relative thread-input rounded-xl border border-plum/20 bg-white overflow-hidden">
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-plum-soft" />
+                  <input
+                    type="text"
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full pl-10 pr-4 py-2.5 text-sm text-plum focus:outline-none"
+                  />
                 </div>
-
-                <div>
-                  <div className="flex justify-between items-center mb-1.5">
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-plum">
-                      Password
-                    </label>
-                    <span className="text-[11px] text-plum-soft">
-                      (Demo default: <code className="bg-cream-200 px-1 rounded">customer123</code>)
-                    </span>
-                  </div>
-                  <div className="relative thread-input rounded-2xl border border-plum/20 bg-white/80 overflow-hidden">
-                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-plum-soft" />
-                    <input
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full pl-10 pr-4 py-3 bg-transparent text-sm text-plum placeholder-plum-soft/60 focus:outline-none"
-                    />
-                  </div>
-                  {fieldErrors.password && (
-                    <p className="text-xs text-rose-deep mt-1 flex items-center gap-1">
-                      <AlertCircle className="w-3 h-3" />
-                      {fieldErrors.password}
-                    </p>
-                  )}
-                </div>
-
-                {authError && (
-                  <div className="p-3 rounded-2xl bg-rose-50 border border-blush text-xs text-rose-deep flex items-start gap-2">
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                    <span>{authError}</span>
-                  </div>
-                )}
-
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="md"
-                  isLoading={isLoading}
-                  icon={ArrowRight}
-                  iconPosition="right"
-                  className="w-full py-3 text-sm font-semibold"
-                >
-                  Continue with OTP
-                </Button>
-              </motion.form>
-            ) : (
-              /* Step 2: 6-Box OTP Form */
-              <motion.form
-                key="otp-form"
-                initial={{ opacity: 0, x: 12 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -12 }}
-                transition={{ duration: 0.3 }}
-                onSubmit={handleOtpSubmit}
-                className="space-y-6"
-              >
-                <div className="text-center">
-                  <div className="w-12 h-12 rounded-full bg-butter/60 border border-amber-300 mx-auto flex items-center justify-center mb-2">
-                    <KeyRound className="w-6 h-6 text-amber-800" />
-                  </div>
-                  <h3 className="font-fraunces text-xl text-plum">
-                    Verify Atelier Code
-                  </h3>
-                  <p className="text-xs text-plum-soft mt-1">
-                    Enter the 6-digit confirmation code sent to{' '}
-                    <strong className="text-plum">{pendingLogin.identifier}</strong>
+                {fieldErrors.identifier && (
+                  <p className="text-xs text-rose-deep mt-1 flex items-center gap-1">
+                    <AlertCircle className="w-3.5 h-3.5" />
+                    {fieldErrors.identifier}
                   </p>
-
-                  <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-mint/50 border border-mint text-[11px] text-emerald-900 font-semibold">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
-                    <span>Demo Bypass: Use code 123456</span>
-                  </div>
-                </div>
-
-                {/* 6 Box Inputs */}
-                <div className="flex justify-between gap-2 on-paste-handler" onPaste={handleOtpPaste}>
-                  {otpValues.map((val, idx) => (
-                    <input
-                      key={idx}
-                      ref={(el) => (otpInputRefs.current[idx] = el)}
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={1}
-                      value={val}
-                      onChange={(e) => handleOtpChange(idx, e.target.value)}
-                      onKeyDown={(e) => handleOtpKeyDown(idx, e)}
-                      className="w-11 h-13 text-center text-xl font-bold font-mono rounded-xl bg-white border border-plum/20 text-plum focus:outline-none focus:ring-2 focus:ring-rose-deep focus:border-rose-deep shadow-sm transition-all"
-                    />
-                  ))}
-                </div>
-
-                {fieldErrors.otp && (
-                  <p className="text-xs text-rose-deep text-center">{fieldErrors.otp}</p>
                 )}
+              </div>
 
-                {authError && (
-                  <div className="p-3 rounded-2xl bg-rose-50 border border-blush text-xs text-rose-deep flex items-start gap-2">
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                    <span>{authError}</span>
-                  </div>
+              <div>
+                <label className="block text-sm font-medium text-plum mb-1.5">
+                  Password
+                </label>
+                <div className="relative thread-input rounded-xl border border-plum/20 bg-white overflow-hidden">
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-plum-soft" />
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full pl-10 pr-4 py-2.5 text-sm text-plum focus:outline-none"
+                  />
+                </div>
+                {fieldErrors.password && (
+                  <p className="text-xs text-rose-deep mt-1 flex items-center gap-1">
+                    <AlertCircle className="w-3.5 h-3.5" />
+                    {fieldErrors.password}
+                  </p>
                 )}
+              </div>
 
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="md"
-                  isLoading={isLoading}
-                  icon={ShieldCheck}
-                  className="w-full py-3 font-semibold"
-                >
-                  Verify & Enter Atelier
-                </Button>
+              {authError && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-blush text-sm text-rose-deep flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{authError}</span>
+                </div>
+              )}
 
-                {/* Resend Timer & Back action */}
-                <div className="flex items-center justify-between text-xs text-plum-soft pt-1">
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
+                isLoading={isLoading}
+                icon={ArrowRight}
+                iconPosition="right"
+                className="w-full"
+              >
+                Continue
+              </Button>
+            </form>
+          ) : (
+            <form onSubmit={handleOtpSubmit} className="space-y-5">
+              <div className="text-center space-y-1">
+                <KeyRound className="w-6 h-6 text-rose-deep mx-auto mb-2" />
+                <h2 className="font-fraunces text-xl text-plum">Enter 6-digit code</h2>
+                <p className="text-sm text-plum-soft">
+                  Demo code: <strong className="text-plum">123456</strong>
+                </p>
+              </div>
+
+              <div className="flex justify-between gap-2" onPaste={handleOtpPaste}>
+                {otpValues.map((val, idx) => (
+                  <input
+                    key={idx}
+                    ref={(el) => (otpInputRefs.current[idx] = el)}
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={1}
+                    value={val}
+                    onChange={(e) => handleOtpChange(idx, e.target.value)}
+                    onKeyDown={(e) => handleOtpKeyDown(idx, e)}
+                    aria-label={`Digit ${idx + 1}`}
+                    className="w-11 h-12 text-center text-lg font-semibold rounded-xl bg-white border border-plum/20 text-plum focus:outline-none focus:ring-2 focus:ring-rose-deep/40"
+                  />
+                ))}
+              </div>
+
+              {fieldErrors.otp && (
+                <p className="text-xs text-rose-deep text-center">{fieldErrors.otp}</p>
+              )}
+
+              {authError && (
+                <p className="text-sm text-rose-deep text-center">{authError}</p>
+              )}
+
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
+                isLoading={isLoading}
+                icon={ShieldCheck}
+                className="w-full"
+              >
+                Verify & log in
+              </Button>
+
+              <div className="flex items-center justify-between text-xs text-plum-soft">
+                <button type="button" onClick={cancelPendingLogin} className="underline hover:text-plum">
+                  Go back
+                </button>
+                {resendTimer > 0 ? (
+                  <span>Resend in {resendTimer}s</span>
+                ) : (
                   <button
                     type="button"
-                    onClick={cancelPendingLogin}
-                    className="hover:text-plum underline"
+                    onClick={() => {
+                      setResendTimer(30);
+                      addToast({ title: 'Code resent', message: 'Use 123456', type: 'info' });
+                    }}
+                    className="text-rose-deep font-medium hover:underline flex items-center gap-1"
                   >
-                    Change credentials
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    Resend
                   </button>
-
-                  <div>
-                    {resendTimer > 0 ? (
-                      <span>Resend code in <strong className="text-plum font-mono">{resendTimer}s</strong></span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setResendTimer(30);
-                          addToast({
-                            title: 'Code Resent',
-                            message: 'Use 123456 to verify',
-                            type: 'info'
-                          });
-                        }}
-                        className="text-rose-deep font-semibold hover:underline flex items-center gap-1"
-                      >
-                        <RotateCcw className="w-3 h-3" />
-                        Resend Code
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </motion.form>
-            )}
-          </AnimatePresence>
+                )}
+              </div>
+            </form>
+          )}
         </Card>
 
-        {/* Signup Redirect */}
-        <p className="text-center text-xs text-plum-soft">
-          Don't have an atelier account yet?{' '}
-          <Link to="/signup" className="font-semibold text-rose-deep hover:underline">
-            Create an outfit profile
+        <p className="text-center text-sm text-plum-soft">
+          New here?{' '}
+          <Link to="/signup" className="font-medium text-rose-deep hover:underline">
+            Create an account
           </Link>
         </p>
       </div>

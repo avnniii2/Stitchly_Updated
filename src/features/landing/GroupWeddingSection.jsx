@@ -23,7 +23,7 @@ export const GroupWeddingSection = () => {
       fabric: 'Chikankari on Tussar',
       color: 'Pearl Ivory & Silver Resham',
       price: '₹22,000',
-      image: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=300&auto=format&fit=crop&q=80'
+      image: 'https://getethnic.com/wp-content/uploads/2023/01/Chikankari-Sherwani-5.jpg'
     },
     {
       role: 'Bridesmaids (x4)',

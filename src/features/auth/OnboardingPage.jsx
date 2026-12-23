@@ -4,180 +4,147 @@ import { useAuth } from '../../store/useAuth';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { Stepper } from '../../components/Stepper';
-import { NeedleIcon, ScissorsIcon, SparkleDoodle } from '../../components/Doodles';
-import { Ruler, Sparkles, CheckCircle2, ArrowRight, ShieldCheck, MapPin } from 'lucide-react';
-import confetti from 'canvas-confetti';
+import { CheckCircle2, ArrowRight, ShieldCheck } from 'lucide-react';
+
+const COLORS = [
+  { id: 'pastel', label: 'Soft Pastels', swatch: '#F9D5DC' },
+  { id: 'jewel', label: 'Deep Jewel Tones', swatch: '#881337' },
+  { id: 'earthy', label: 'Warm & Earthy', swatch: '#D97706' },
+  { id: 'ivory', label: 'Ivory & Gold', swatch: '#FFF1B8' },
+];
+
+const OCCASIONS = [
+  { id: 'sangeet', label: 'Sangeet & Mehendi' },
+  { id: 'wedding', label: 'Wedding' },
+  { id: 'festive', label: 'Festivals & Puja' },
+  { id: 'reception', label: 'Party & Reception' },
+];
 
 export const OnboardingPage = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
+  const [selectedColor, setSelectedColor] = useState('pastel');
+  const [selectedOccasion, setSelectedOccasion] = useState('sangeet');
 
   const isTailor = user?.role === 'tailor';
 
-  const triggerConfetti = () => {
-    try {
-      confetti({
-        particleCount: 60,
-        spread: 60,
-        origin: { y: 0.7 },
-        colors: ['#F9D5DC', '#D5EFE3', '#FFE2CF', '#E4DAF6']
-      });
-    } catch {}
-  };
-
   const finishOnboarding = () => {
-    triggerConfetti();
-    if (isTailor) {
-      navigate('/tailor');
-    } else {
-      navigate('/app');
-    }
+    try {
+      localStorage.setItem(
+        'stitchly_user_preferences',
+        JSON.stringify({ color: selectedColor, occasion: selectedOccasion })
+      );
+    } catch {}
+    navigate(isTailor ? '/tailor' : '/app');
   };
 
   return (
-    <div className="min-h-screen bg-cream atelier-grain flex items-center justify-center p-4 sm:p-6 lg:p-8">
-      <div className="max-w-2xl w-full space-y-6">
-        {/* Top Progress */}
-        <div className="text-center">
-          <div className="w-12 h-12 rounded-2xl bg-blush mx-auto flex items-center justify-center shadow-soft mb-3">
-            <NeedleIcon className="w-6 h-6 -rotate-12" color="#D9718A" />
-          </div>
-          <h2 className="font-fraunces text-2xl md:text-3xl text-plum">
-            {isTailor ? 'Welcome to the Master Tailor Guild' : 'Welcome to Your Stitchly Atelier'}
-          </h2>
-          <p className="text-sm text-plum-soft mt-1">
-            {isTailor 
-              ? 'Your workshop profile is set up. Let’s configure your craft presence.'
-              : 'Let’s personalize your custom ethnic wardrobe preferences.'}
+    <div className="min-h-screen bg-cream flex items-center justify-center p-4">
+      <div className="max-w-lg w-full space-y-6">
+        <div className="text-center space-y-1">
+          <h1 className="font-fraunces text-3xl text-plum">
+            Welcome, {user?.name?.split(' ')[0] || 'friend'}!
+          </h1>
+          <p className="text-sm text-plum-soft">
+            {isTailor ? 'Quick setup for your tailor profile.' : 'A quick 2-step setup before you start.'}
           </p>
         </div>
 
         <Stepper
           steps={[
             { title: 'Welcome' },
-            { title: isTailor ? 'Verification' : 'Measurements' },
-            { title: 'Ready' }
+            { title: isTailor ? 'Review' : 'Style' },
+            { title: 'Done' },
           ]}
           currentStep={step}
         />
 
-        {/* Step Card Content */}
-        <Card variant="glass" className="p-6 md:p-8 relative">
+        <Card className="p-6 sm:p-8">
           {step === 1 && (
             <div className="space-y-5 text-center">
-              <div className="w-16 h-16 rounded-full bg-peach/50 mx-auto flex items-center justify-center">
-                <SparkleDoodle className="w-8 h-8 text-rose-deep" />
-              </div>
-              <h3 className="font-fraunces text-xl md:text-2xl text-plum">
-                Namaste, {user?.name}!
-              </h3>
-              <p className="text-sm text-plum-soft leading-relaxed max-w-md mx-auto">
-                {isTailor ? (
-                  <>
-                    You have joined Stitchly’s network of verified heritage karigars from <strong>{user?.city || 'Jaipur'}</strong>. 
-                    We connect you directly with clients seeking your specialization in <strong>{user?.primarySpecialty || 'Bespoke tailoring'}</strong>.
-                  </>
-                ) : (
-                  <>
-                    You now have access to our AI Ethnic Studio, curated regional fabric swatches, 
-                    and master karigars from Jaipur, Lucknow, Chennai, and Delhi.
-                  </>
-                )}
+              <p className="text-base text-plum leading-relaxed">
+                {isTailor
+                  ? 'You can view customer requests, send quotes, and update order progress right from your dashboard.'
+                  : 'Design outfits, choose a trusted tailor, and track your order from start to finish — all in one place.'}
               </p>
-
-              <div className="pt-4 flex justify-center">
-                <Button
-                  variant="primary"
-                  size="md"
-                  onClick={() => setStep(2)}
-                  icon={ArrowRight}
-                  iconPosition="right"
-                >
-                  Continue Setup
-                </Button>
-              </div>
+              <Button variant="primary" size="md" onClick={() => setStep(2)} icon={ArrowRight} iconPosition="right">
+                Continue
+              </Button>
             </div>
           )}
 
           {step === 2 && !isTailor && (
-            <div className="space-y-5">
-              <div className="flex items-center gap-3 border-b border-blush/40 pb-4">
-                <div className="w-10 h-10 rounded-xl bg-butter flex items-center justify-center">
-                  <Ruler className="w-5 h-5 text-amber-800" />
-                </div>
-                <div>
-                  <h3 className="font-fraunces text-lg text-plum">
-                    Complimentary Measurement Kit
-                  </h3>
-                  <p className="text-xs text-plum-soft">
-                    How would you like to provide your custom fit measurements?
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 rounded-2xl bg-white border border-blush/60 shadow-xs hover:border-rose-deep cursor-pointer">
-                  <span className="text-xs font-bold text-rose-deep uppercase">Option A</span>
-                  <h4 className="text-sm font-semibold text-plum mt-1">Courier Me The Kit</h4>
-                  <p className="text-xs text-plum-soft mt-1 leading-relaxed">
-                    We will send a gold-stamped measuring tape, fabric swatches, and a video guide to your home.
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-white border border-blush/60 shadow-xs hover:border-rose-deep cursor-pointer">
-                  <span className="text-xs font-bold text-emerald-700 uppercase">Option B</span>
-                  <h4 className="text-sm font-semibold text-plum mt-1">Book 10-Min Video Call</h4>
-                  <p className="text-xs text-plum-soft mt-1 leading-relaxed">
-                    Our fitting stylist guides you live over WhatsApp/Zoom to record all 14 points.
-                  </p>
+            <div className="space-y-6">
+              <div className="space-y-2.5">
+                <p className="text-sm font-medium text-plum">What colors do you like?</p>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {COLORS.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setSelectedColor(c.id)}
+                      className={`p-3 rounded-xl border text-left flex items-center gap-2.5 text-sm transition-colors ${
+                        selectedColor === c.id
+                          ? 'border-rose-deep bg-[#FFF5F7] font-medium'
+                          : 'border-plum/10 bg-white hover:bg-cream'
+                      }`}
+                    >
+                      <span className="w-4 h-4 rounded-full border border-plum/15 shrink-0" style={{ backgroundColor: c.swatch }} />
+                      <span>{c.label}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              <div className="pt-4 flex justify-between items-center">
+              <div className="space-y-2.5">
+                <p className="text-sm font-medium text-plum">What are you shopping for?</p>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {OCCASIONS.map((o) => (
+                    <button
+                      key={o.id}
+                      type="button"
+                      onClick={() => setSelectedOccasion(o.id)}
+                      className={`p-3 rounded-xl border text-left text-sm transition-colors ${
+                        selectedOccasion === o.id
+                          ? 'border-rose-deep bg-[#FFF5F7] font-medium'
+                          : 'border-plum/10 bg-white hover:bg-cream'
+                      }`}
+                    >
+                      {o.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex justify-between pt-2">
                 <Button variant="ghost" size="sm" onClick={() => setStep(1)}>
                   Back
                 </Button>
                 <Button variant="primary" size="md" onClick={() => setStep(3)}>
-                  Next Step
+                  Save & continue
                 </Button>
               </div>
             </div>
           )}
 
           {step === 2 && isTailor && (
-            <div className="space-y-5">
-              <div className="flex items-center gap-3 border-b border-mint/50 pb-4">
-                <div className="w-10 h-10 rounded-xl bg-mint flex items-center justify-center">
-                  <ShieldCheck className="w-5 h-5 text-emerald-800" />
-                </div>
+            <div className="space-y-4">
+              <div className="flex items-center gap-3">
+                <ShieldCheck className="w-6 h-6 text-emerald-700 shrink-0" />
                 <div>
-                  <h3 className="font-fraunces text-lg text-plum">
-                    Workshop Verification Underway
-                  </h3>
-                  <p className="text-xs text-plum-soft">
-                    Status: <span className="font-bold text-amber-700 uppercase">Application Pending Review</span>
+                  <h2 className="font-medium text-plum">Account under review</h2>
+                  <p className="text-sm text-plum-soft">
+                    You can already explore the dashboard while our team checks your documents.
                   </p>
                 </div>
               </div>
-
-              <p className="text-sm text-plum leading-relaxed">
-                Thank you for submitting your craft credentials. Our artisan vetting team in {user?.city || 'Jaipur'} verifies workshop licenses, master certifications, and seam quality samples within 24 hours.
-              </p>
-
-              <div className="p-4 rounded-2xl bg-mint/20 border border-mint text-xs text-emerald-950 space-y-1.5">
-                <p className="font-semibold">While you wait:</p>
-                <p>• You can explore active orders and sample mock requests</p>
-                <p>• Set up your daily stitching capacity and holiday calendar</p>
-                <p>• Browse customer inspiration boards</p>
-              </div>
-
-              <div className="pt-4 flex justify-between items-center">
+              <div className="flex justify-between pt-2">
                 <Button variant="ghost" size="sm" onClick={() => setStep(1)}>
                   Back
                 </Button>
                 <Button variant="mint" size="md" onClick={() => setStep(3)}>
-                  Acknowledge & Continue
+                  Continue
                 </Button>
               </div>
             </div>
@@ -185,30 +152,11 @@ export const OnboardingPage = () => {
 
           {step === 3 && (
             <div className="space-y-5 text-center">
-              <div className="w-16 h-16 rounded-full bg-mint/50 mx-auto flex items-center justify-center">
-                <CheckCircle2 className="w-8 h-8 text-emerald-700" />
-              </div>
-              <h3 className="font-fraunces text-xl md:text-2xl text-plum">
-                You’re All Set!
-              </h3>
-              <p className="text-sm text-plum-soft leading-relaxed max-w-md mx-auto">
-                {isTailor 
-                  ? 'Your master artisan workspace is ready. You can view demo orders, preview client measurement sheets, and track earnings.'
-                  : 'Your atelier account is live. You can test the AI Studio, request tailor matches, and track custom orders.'}
-              </p>
-
-              <div className="pt-4 flex justify-center">
-                <Button
-                  variant="primary"
-                  size="lg"
-                  onClick={finishOnboarding}
-                  icon={ArrowRight}
-                  iconPosition="right"
-                  className="font-semibold"
-                >
-                  Enter My {isTailor ? 'Tailor Workshop' : 'Customer Atelier'}
-                </Button>
-              </div>
+              <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
+              <h2 className="font-fraunces text-2xl text-plum">You’re all set!</h2>
+              <Button variant="primary" size="lg" onClick={finishOnboarding} icon={ArrowRight} iconPosition="right">
+                Go to Dashboard
+              </Button>
             </div>
           )}
         </Card>

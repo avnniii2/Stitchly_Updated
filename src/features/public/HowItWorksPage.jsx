@@ -7,11 +7,9 @@ import { StitchDivider } from '../../components/StitchDivider';
 import { NeedleIcon, ScissorsIcon, SparkleDoodle } from '../../components/Doodles';
 import { Check, X, ChevronDown, ChevronUp, ShieldCheck, ArrowRight, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-
 export const HowItWorksPage = () => {
   const navigate = useNavigate();
   const [openFaq, setOpenFaq] = useState(0);
-
   const faqs = [
     {
       q: 'How does the Doorstep Measurement Kit work?',
@@ -30,11 +28,9 @@ export const HowItWorksPage = () => {
       a: 'For all bridal and heavy festive orders, we courier 3 physical fabric cuttings and embroidery swatches to your home before cutting your final garment, so you can inspect the exact sheen and feel under your own room lighting.'
     }
   ];
-
   return (
     <div className="py-12 bg-cream atelier-grain min-h-screen">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-        
         {/* Page Hero */}
         <div className="text-center max-w-2xl mx-auto">
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blush/60 border border-blush text-xs font-semibold text-rose-deep uppercase tracking-wider mb-3">

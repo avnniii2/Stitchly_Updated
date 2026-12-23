@@ -1,4 +1,4 @@
-/**
+9/**
  * Stitchly Seed Data
  * Contains pre-populated users (admin, verified tailors, pending tailor, customer with past orders),
  * sample inspiration looks, and tailor catalog.
@@ -155,7 +155,7 @@ export const SEED_USERS = [
     priceRange: '₹14,000 - ₹50,000',
     bio: 'Masters of structured drape and royal Nawabi silhouettes. Renowned for custom tone-on-tone Lucknowi shadow work and crisp Italian wool bandhgalas.',
     featuredWork: [
-      { title: 'Pearl Ivory Chikankari Sherwani', image: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400&auto=format&fit=crop&q=80' },
+      { title: 'Pearl Ivory Chikankari Sherwani', image: 'https://getethnic.com/wp-content/uploads/2023/01/Chikankari-Sherwani-5.jpg' },
       { title: 'Midnight Navy Velvet Bandhgala', image: 'https://images.unsplash.com/photo-1593030761757-71fae45fa0e7?w=400&auto=format&fit=crop&q=80' }
     ],
     assignedOrders: []
@@ -227,7 +227,7 @@ export const INSPIRATION_GALLERY = [
     color: 'Pearl Ivory',
     cityOrigin: 'Lucknow',
     description: 'Intricate 32-stitch hand-embroidered shadow work with genuine mother-of-pearl buttons and tailored churidar pants.',
-    image: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&auto=format&fit=crop&q=80',
+    image: 'https://getethnic.com/wp-content/uploads/2023/01/Chikankari-Sherwani-5.jpg',
     tags: ['Groom', 'Chikankari', 'Heritage', 'Ivory'],
     craftsman: 'Ustad Jagjit & Gurpreet Singh'
   },
@@ -378,7 +378,7 @@ export const AI_STUDIO_TEASERS = [
     images: [
       { id: 'img-5', title: 'Flared Kalidar Drape', url: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=500&auto=format&fit=crop&q=80', description: 'Airy, sheer silhouette with soft cotton mul lining.' },
       { id: 'img-6', title: 'Gotta Patti Sleeve Cuffs', url: 'https://images.unsplash.com/photo-1593030761757-71fae45fa0e7?w=500&auto=format&fit=crop&q=80', description: 'Geometric gota detailing for daytime gleam.' },
-      { id: 'img-7', title: 'Wide Palazzo Bottoms', url: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=500&auto=format&fit=crop&q=80', description: 'Relaxed fit with concealed side zipper and pocket.' },
+      { id: 'img-7', title: 'Wide Palazzo Bottoms', url: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=500&auto=format&fit=crop&q=80', description: 'Relaxed fit with concealed side zipper and pocket.' },
       { id: 'img-8', title: 'Featherlight Dupatta', url: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=500&auto=format&fit=crop&q=80', description: '2.5 meter pure organza with pearl tassels.' }
     ]
   },
@@ -390,7 +390,7 @@ export const AI_STUDIO_TEASERS = [
     colorHex: '#F6F3EB',
     tags: ['Chikankari', 'Groom', 'Nawabi', 'Silk Churidar'],
     images: [
-      { id: 'img-9', title: 'Structured Nawabi Cut', url: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=500&auto=format&fit=crop&q=80', description: 'Handcrafted floral jaal work on front panel.' },
+      { id: 'img-9', title: 'Structured Nawabi Cut', url: 'https://getethnic.com/wp-content/uploads/2023/01/Chikankari-Sherwani-5.jpg', description: 'Handcrafted floral jaal work on front panel.' },
       { id: 'img-10', title: 'Mandarin Collar Detail', url: 'https://images.unsplash.com/photo-1593030761757-71fae45fa0e7?w=500&auto=format&fit=crop&q=80', description: 'Embossed pearl buttons and stiff canvas interlining.' },
       { id: 'img-11', title: 'Silk Dupatta Drape', url: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=500&auto=format&fit=crop&q=80', description: 'Coordinated blush-accented tissue stole.' },
       { id: 'img-12', title: 'Churidar Precision Fit', url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500&auto=format&fit=crop&q=80', description: 'Zero bunching around ankle with tailored stretch bias.' }

@@ -9,95 +9,72 @@
     background-color: var(--cream);
     color: var(--plum);
     font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
     overflow-x: hidden;
   }
 
   h1, h2, h3, h4, .font-fraunces {
     font-family: 'Fraunces', Georgia, serif;
-    font-variation-settings: 'SOFT' 100, 'WONK' 1;
+    font-variation-settings: 'SOFT' 60, 'WONK' 0;
   }
 }
 
-/* Subtle Atelier Noise Texture */
+/* Kept as clean solid/soft surfaces so existing class references stay minimal */
 .atelier-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
+  background-color: var(--cream);
 }
 
-/* Glass Card */
 .glass-card {
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: #FFFFFF;
+  border: 1px solid rgba(74, 63, 92, 0.08);
 }
 
 .glass-card-pastel {
-  background: rgba(255, 253, 251, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(249, 213, 220, 0.45);
+  background: #FFFFFF;
+  border: 1px solid rgba(249, 213, 220, 0.7);
 }
 
-/* Chalk Underline Effect */
+/* Simple clean underline */
 .chalk-underline {
-  position: relative;
-  display: inline-block;
+  text-decoration: underline;
+  text-decoration-color: rgba(217, 113, 138, 0.55);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
 }
 
-.chalk-underline::after {
-  content: '';
-  position: absolute;
-  left: -2px;
-  bottom: -4px;
-  width: calc(100% + 4px);
-  height: 6px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M2,6 Q 30,2 60,7 T 98,4' stroke='%23D9718A' stroke-width='3' stroke-linecap='round' fill='none' opacity='0.65'/%3E%3C/svg%3E");
-  background-size: 100% 100%;
-  pointer-events: none;
+.chalk-underline-mint {
+  text-decoration-color: rgba(46, 139, 87, 0.45);
 }
 
-.chalk-underline-mint::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M2,6 Q 30,2 60,7 T 98,4' stroke='%238CD1B0' stroke-width='3' stroke-linecap='round' fill='none' opacity='0.75'/%3E%3C/svg%3E");
-}
-
-/* Stitch Line Border & Dividers */
+/* Soft borders */
 .stitch-border {
-  border: 2px dashed rgba(217, 113, 138, 0.35);
+  border: 1px solid rgba(217, 113, 138, 0.35);
 }
 
 .stitch-border-mint {
-  border: 2px dashed rgba(140, 209, 176, 0.5);
+  border: 1px solid rgba(46, 139, 87, 0.25);
 }
 
 .stitch-border-lavender {
-  border: 2px dashed rgba(205, 185, 238, 0.5);
+  border: 1px solid rgba(164, 144, 212, 0.35);
 }
 
-/* Tape Measure Progress Motif */
+/* Clean progress track */
 .tape-measure-bg {
-  background-color: #FFF1B8;
-  background-image: repeating-linear-gradient(
-    90deg,
-    transparent,
-    transparent 9px,
-    #4A3F5C 9px,
-    #4A3F5C 10px
-  );
-  background-size: 10px 100%;
+  background-color: #F6EFE7;
 }
 
-/* Thread Focus Underline for Accessible Inputs */
+/* Clean focus state for inputs */
 .thread-input {
-  position: relative;
-  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .thread-input:focus-within {
-  box-shadow: 0 0 0 3px rgba(217, 113, 138, 0.25);
+  box-shadow: 0 0 0 3px rgba(217, 113, 138, 0.18);
   border-color: var(--rose-deep);
 }
 
-/* Custom Scrollbar */
+/* Clean Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -108,13 +85,20 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #F9D5DC;
+  background: #E8D5DB;
   border-radius: 9999px;
-  border: 2px solid #FFF9F5;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #E88BA0;
+  background: #D9A7B5;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Reduced Motion Fallback */

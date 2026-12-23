@@ -6,20 +6,18 @@ import { Button } from '../../components/Button';
 import { Modal } from '../../components/Modal';
 import { Drawer } from '../../components/Drawer';
 import { ToastContainer } from '../../components/Toast';
-import { NeedleIcon, ScissorsIcon, SparkleDoodle, PinIcon } from '../../components/Doodles';
-import { Menu, X, ArrowRight, User, LogOut, Check, Star, ShieldCheck } from 'lucide-react';
+import { NeedleIcon } from '../../components/Doodles';
+import { Menu, ArrowRight, User, LogOut, Check } from 'lucide-react';
 
 export const PublicLayout = () => {
   const { user, isAuthenticated, logout } = useAuth();
-  const { 
-    activeModal, 
-    modalData, 
-    closeModal, 
-    activeDrawer, 
-    drawerData, 
+  const {
+    activeModal,
+    modalData,
+    closeModal,
+    activeDrawer,
+    drawerData,
     closeDrawer,
-    currentLanguage,
-    setLanguage
   } = useUI();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
@@ -32,43 +30,35 @@ export const PublicLayout = () => {
   };
 
   const navLinks = [
-    { label: 'How It Works', path: '/how-it-works' },
-    { label: 'Master Tailors', path: '/tailors' },
-    { label: 'Inspiration Feed', path: '/inspiration' },
+    { label: 'How it works', path: '/how-it-works' },
+    { label: 'Tailors', path: '/tailors' },
+    { label: 'Inspiration', path: '/inspiration' },
   ];
 
   return (
-    <div className="min-h-screen bg-cream flex flex-col font-sans selection:bg-blush selection:text-plum">
-      {/* Sticky Glass Navbar */}
-      <header className="sticky top-0 z-40 bg-cream/80 backdrop-blur-md border-b border-blush/40 transition-all duration-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-3 group focus:outline-none">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-blush to-peach flex items-center justify-center shadow-soft border border-blush/80 group-hover:scale-105 transition-transform">
-              <NeedleIcon className="w-6 h-6 -rotate-12" color="#D9718A" />
+    <div className="min-h-screen bg-cream flex flex-col font-sans text-plum">
+      {/* Clean Simple Navbar */}
+      <header className="sticky top-0 z-40 bg-white border-b border-plum/10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2.5 focus:outline-none">
+            <div className="w-9 h-9 rounded-xl bg-blush/70 flex items-center justify-center">
+              <NeedleIcon className="w-5 h-5 -rotate-12" color="#D9718A" />
             </div>
-            <div>
-              <span className="font-fraunces text-2xl font-semibold tracking-tight text-plum flex items-center gap-1">
-                Stitchly
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-deep inline-block" />
-              </span>
-              <span className="block text-[10px] tracking-wider uppercase text-plum-soft font-medium -mt-1">
-                Atelier Marketplace
-              </span>
-            </div>
+            <span className="font-fraunces text-xl font-semibold text-plum">
+              Stitchly
+            </span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1 lg:gap-2">
+          <nav className="hidden md:flex items-center gap-2">
             {navLinks.map((link) => (
               <NavLink
                 key={link.path}
                 to={link.path}
                 className={({ isActive }) =>
-                  `px-4 py-2 text-sm font-medium rounded-full transition-all duration-200 ${
+                  `px-3.5 py-2 text-sm font-medium rounded-lg transition-colors ${
                     isActive
-                      ? 'bg-blush/50 text-plum font-semibold shadow-xs'
-                      : 'text-plum/80 hover:text-plum hover:bg-white/60'
+                      ? 'bg-blush/40 text-plum'
+                      : 'text-plum-soft hover:text-plum hover:bg-cream'
                   }`
                 }
               >
@@ -77,18 +67,16 @@ export const PublicLayout = () => {
             ))}
           </nav>
 
-          {/* Right Action Buttons */}
           <div className="hidden md:flex items-center gap-3">
             {isAuthenticated && user ? (
-              <div className="flex items-center gap-2">
+              <>
                 <Button
                   variant="blush"
                   size="sm"
                   onClick={() => navigate(getDashboardPath())}
                   icon={User}
-                  className="font-medium"
                 >
-                  My Atelier ({user.name.split(' ')[0]})
+                  Open Dashboard
                 </Button>
                 <button
                   onClick={async () => {
@@ -96,63 +84,60 @@ export const PublicLayout = () => {
                     navigate('/');
                   }}
                   title="Sign out"
-                  className="w-9 h-9 rounded-full bg-cream-200 hover:bg-blush/40 text-plum-soft hover:text-plum flex items-center justify-center transition-colors"
+                  aria-label="Sign out"
+                  className="p-2 rounded-lg text-plum-soft hover:text-plum hover:bg-cream transition-colors"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
-              </div>
+              </>
             ) : (
               <>
                 <Link
                   to="/login"
-                  className="px-4 py-2 text-sm font-semibold text-plum hover:text-rose-deep transition-colors"
+                  className="px-3.5 py-2 text-sm font-medium text-plum hover:text-rose-deep transition-colors"
                 >
-                  Log In
+                  Log in
                 </Link>
                 <Button
                   variant="primary"
                   size="sm"
                   onClick={() => navigate('/signup')}
-                  icon={ArrowRight}
-                  iconPosition="right"
                 >
-                  Design Outfit
+                  Get Started
                 </Button>
               </>
             )}
           </div>
 
-          {/* Mobile Menu Button */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="md:hidden p-2 rounded-2xl bg-white/70 border border-plum/10 text-plum focus:outline-none"
-            aria-label="Open mobile navigation"
+            className="md:hidden p-2 rounded-lg border border-plum/15 text-plum"
+            aria-label="Open navigation menu"
           >
-            <Menu className="w-6 h-6" />
+            <Menu className="w-5 h-5" />
           </button>
         </div>
       </header>
 
-      {/* Main Outlet */}
       <main className="flex-1">
         <Outlet />
       </main>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Drawer */}
       <Drawer
         isOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
-        title="Stitchly Atelier"
-        subtitle="Custom ethnic wear made simple"
+        title="Stitchly"
+        subtitle="Custom outfits made simple"
       >
-        <div className="flex flex-col gap-4 py-2">
+        <div className="flex flex-col gap-2 py-2">
           {navLinks.map((link) => (
             <Link
               key={link.path}
               to={link.path}
               onClick={() => setMobileMenuOpen(false)}
-              className="text-lg font-medium text-plum hover:text-rose-deep py-2 border-b border-blush/30 flex items-center justify-between"
+              className="text-base font-medium text-plum hover:text-rose-deep py-3 border-b border-plum/10 flex items-center justify-between"
             >
               <span>{link.label}</span>
               <ArrowRight className="w-4 h-4 text-plum-soft" />
@@ -163,7 +148,7 @@ export const PublicLayout = () => {
             {isAuthenticated && user ? (
               <>
                 <Button
-                  variant="blush"
+                  variant="primary"
                   size="md"
                   onClick={() => {
                     setMobileMenuOpen(false);
@@ -171,7 +156,7 @@ export const PublicLayout = () => {
                   }}
                   className="w-full"
                 >
-                  Go to {user.role} Atelier ({user.name})
+                  Open Dashboard
                 </Button>
                 <Button
                   variant="ghost"
@@ -181,7 +166,7 @@ export const PublicLayout = () => {
                     setMobileMenuOpen(false);
                     navigate('/');
                   }}
-                  className="w-full text-plum-soft"
+                  className="w-full"
                 >
                   Sign Out
                 </Button>
@@ -197,7 +182,7 @@ export const PublicLayout = () => {
                   }}
                   className="w-full"
                 >
-                  Get Started / Sign Up
+                  Get Started
                 </Button>
                 <Button
                   variant="secondary"
@@ -208,7 +193,7 @@ export const PublicLayout = () => {
                   }}
                   className="w-full"
                 >
-                  Log In
+                  Log in
                 </Button>
               </>
             )}
@@ -216,7 +201,7 @@ export const PublicLayout = () => {
         </div>
       </Drawer>
 
-      {/* Global How-It-Works Step Preview Modal */}
+      {/* How-It-Works Step Preview Modal */}
       <Modal
         isOpen={activeModal === 'how-it-works-step'}
         onClose={closeModal}
@@ -224,26 +209,12 @@ export const PublicLayout = () => {
         subtitle={modalData?.subtitle}
       >
         <div className="space-y-4">
-          <div className="p-4 rounded-2xl bg-blush/20 border border-blush/50 flex items-start gap-3">
-            <SparkleDoodle className="w-5 h-5 shrink-0 text-rose-deep mt-0.5" />
-            <p className="text-sm text-plum leading-relaxed">
-              {modalData?.modalContent?.details || modalData?.description}
-            </p>
-          </div>
-
-          <div className="bg-cream-100 p-4 rounded-2xl border border-plum/10 text-xs text-plum-soft space-y-2">
-            <div className="flex items-center gap-2 text-plum font-semibold">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>Standard Atelier Protocol</span>
-            </div>
-            <p>
-              Every order includes complimentary doorstep fabric swatches, 2-3 inch hidden margin cloth, and live video check-ins before final packaging.
-            </p>
-          </div>
-
+          <p className="text-sm text-plum leading-relaxed">
+            {modalData?.modalContent?.details || modalData?.description}
+          </p>
           <div className="pt-2 flex justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={closeModal}>
-              Close Preview
+              Close
             </Button>
             <Button
               variant="primary"
@@ -253,13 +224,13 @@ export const PublicLayout = () => {
                 navigate('/signup');
               }}
             >
-              Try This Flow
+              Get Started
             </Button>
           </div>
         </div>
       </Modal>
 
-      {/* Global Feature Detail Drawer */}
+      {/* Feature Detail Drawer */}
       <Drawer
         isOpen={activeDrawer === 'feature-detail'}
         onClose={closeDrawer}
@@ -267,109 +238,63 @@ export const PublicLayout = () => {
         subtitle={drawerData?.tagline}
       >
         {drawerData && (
-          <div className="space-y-6">
-            <div className="p-5 rounded-2xl bg-white shadow-soft border border-blush/50">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-rose-deep mb-2">
-                How It Works
-              </h4>
-              <p className="text-sm text-plum leading-relaxed">
-                {drawerData.description}
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-plum-soft">
-                Key Atelier Highlights
-              </h4>
+          <div className="space-y-5">
+            <p className="text-sm text-plum leading-relaxed">
+              {drawerData.description}
+            </p>
+            <div className="space-y-2.5">
               {drawerData.details?.map((item, idx) => (
-                <div key={idx} className="flex items-start gap-2.5 p-3 rounded-xl bg-white/70 border border-plum/5">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                  <span className="text-xs text-plum leading-snug">{item}</span>
+                <div key={idx} className="flex items-start gap-2.5 text-sm text-plum">
+                  <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-1" />
+                  <span>{item}</span>
                 </div>
               ))}
             </div>
-
-            <div className="pt-4 flex flex-col gap-2">
-              <Button
-                variant="primary"
-                size="md"
-                onClick={() => {
-                  closeDrawer();
-                  navigate('/signup');
-                }}
-                className="w-full"
-              >
-                Experience This Service
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={closeDrawer}
-                className="w-full text-plum-soft"
-              >
-                Back to Overview
-              </Button>
-            </div>
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => {
+                closeDrawer();
+                navigate('/signup');
+              }}
+              className="w-full"
+            >
+              Try it now
+            </Button>
           </div>
         )}
       </Drawer>
 
-      {/* Global Inspiration Look Recreation Drawer */}
+      {/* Inspiration Detail Drawer */}
       <Drawer
         isOpen={activeDrawer === 'inspiration-detail'}
         onClose={closeDrawer}
         title={drawerData?.title}
-        subtitle={drawerData?.silhouette ? `${drawerData.silhouette} • ${drawerData.fabric}` : 'Artisanal Look'}
+        subtitle={drawerData?.silhouette || 'Outfit look'}
       >
         {drawerData && (
           <div className="space-y-5">
-            <div className="rounded-2xl overflow-hidden shadow-soft border border-blush/50 aspect-[4/5] relative">
+            <div className="rounded-2xl overflow-hidden border border-plum/10 aspect-[4/5]">
               <img
                 src={drawerData.image}
                 alt={drawerData.title}
                 className="w-full h-full object-cover"
               />
-              <div className="absolute bottom-3 left-3 bg-white/90 backdrop-blur-md px-3 py-1 rounded-full text-xs font-medium text-plum shadow-sm">
-                Origin: {drawerData.cityOrigin || 'Master Atelier'}
-              </div>
             </div>
-
-            <div className="bg-white p-4 rounded-2xl border border-blush/40 shadow-sm space-y-2">
-              <div className="flex justify-between items-center text-xs">
-                <span className="text-plum-soft">Matched Craftsman</span>
-                <span className="font-semibold text-plum">{drawerData.craftsman || 'Master Rahmatullah Khan'}</span>
-              </div>
-              <div className="flex justify-between items-center text-xs">
-                <span className="text-plum-soft">Palette</span>
-                <span className="font-medium text-plum">{drawerData.color || 'Customizable'}</span>
-              </div>
-            </div>
-
             <p className="text-sm text-plum leading-relaxed">
               {drawerData.description}
             </p>
-
-            <div className="pt-2 flex flex-col gap-2">
-              <Button
-                variant="primary"
-                size="md"
-                onClick={() => {
-                  closeDrawer();
-                  navigate('/signup');
-                }}
-                className="w-full"
-              >
-                Recreate Look With AI Studio
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={closeDrawer}
-                className="w-full text-plum-soft"
-              >
-                Browse More Looks
-              </Button>
-            </div>
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => {
+                closeDrawer();
+                navigate('/signup');
+              }}
+              className="w-full"
+            >
+              Recreate this look
+            </Button>
           </div>
         )}
       </Drawer>
